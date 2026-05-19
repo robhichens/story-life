@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { collection, query, getDocs, where } from 'firebase/firestore';
+import { collection, getDocs } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
 import { db, auth } from '../firebase';
 import { useAuth } from '../AuthContext';
@@ -91,21 +91,23 @@ export default function Home() {
   const [curatedBooks, setCuratedBooks] = useState([]);
   const [myBooks, setMyBooks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState('');
 
   useEffect(() => {
     async function fetchBooks() {
       try {
-        // Curated books — top-level /books collection
-        const curatedQ = query(collection(db, 'books'), where('curated', '==', true));
-        const curatedSnap = await getDocs(curatedQ);
-        setCuratedBooks(curatedSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        // Fetch all curated books — filter client-side to avoid index requirements
+        const curatedSnap = await getDocs(collection(db, 'books'));
+        const all = curatedSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        console.log('Fetched books collection:', all.length, 'docs', all);
+        setCuratedBooks(all.filter((b) => b.curated === true));
 
         // User's own captured books
-        const myQ = collection(db, 'users', user.uid, 'books');
-        const mySnap = await getDocs(myQ);
+        const mySnap = await getDocs(collection(db, 'users', user.uid, 'books'));
         setMyBooks(mySnap.docs.map((d) => ({ id: d.id, ...d.data() })));
       } catch (err) {
         console.error('Error fetching books:', err);
+        setFetchError(err.message || 'Failed to load books');
       } finally {
         setLoading(false);
       }
@@ -129,6 +131,11 @@ export default function Home() {
       </header>
 
       <main style={S.content}>
+        {fetchError && (
+          <div style={{ color: 'var(--danger)', background: 'rgba(239,68,68,0.1)', padding: '12px 16px', borderRadius: 'var(--r-sm)', marginBottom: '24px', fontSize: '0.875rem' }}>
+            Firebase error: {fetchError}
+          </div>
+        )}
         {loading ? (
           <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '80px' }}>
             <div className="spinner" />
