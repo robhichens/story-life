@@ -1,0 +1,96 @@
+/* ── Design tokens ─────────────────────────────────────────── */
+:root {
+  --bg:            #0d1117;
+  --bg-card:       #161b27;
+  --bg-card-hover: #1c2235;
+  --bg-input:      #1a2033;
+  --accent:        #f59e0b;
+  --accent-light:  #fbbf24;
+  --accent-dim:    rgba(245, 158, 11, 0.15);
+  --text:          #f0f4f8;
+  --text-sub:      #8b97aa;
+  --text-muted:    #4a5568;
+  --border:        rgba(255,255,255,0.08);
+  --danger:        #ef4444;
+
+  --font-display:  'Lora', Georgia, serif;
+  --font-body:     'Nunito', system-ui, sans-serif;
+
+  --r-sm:  8px;
+  --r-md:  16px;
+  --r-lg:  24px;
+  --r-xl:  32px;
+
+  --shadow-card: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow-glow: 0 0 32px rgba(245,158,11,0.25);
+
+  --safe-top:    env(safe-area-inset-top,    0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left:   env(safe-area-inset-left,   0px);
+  --safe-right:  env(safe-area-inset-right,  0px);
+}
+
+/* ── Reset ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+body {
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+}
+
+/* ── Utility classes ───────────────────────────────────────── */
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+}
+
+/* ── Spinner ───────────────────────────────────────────────── */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* ── Page-flip transition (Reader) ────────────────────────── */
+@keyframes slideInLeft  { from { transform: translateX( 100%); } to { transform: translateX(0); } }
+@keyframes slideInRight { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes slideOutLeft  { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes slideOutRight { from { transform: translateX(0); } to { transform: translateX( 100%); } }
+
+/* ── Fade-in for cards ─────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+.fade-up { animation: fadeUp 0.4s ease both; }
+
+/* ── Button reset ──────────────────────────────────────────── */
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: var(--font-body);
+  color: inherit;
+}
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Scrollbar styling ─────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 4px; }
