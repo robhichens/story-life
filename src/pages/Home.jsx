@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { collection, getDocs } from 'firebase/firestore';
+import { collection, getDocs, getDoc, doc } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
 import { db, auth } from '../firebase';
 import { useAuth } from '../AuthContext';
@@ -96,6 +96,10 @@ export default function Home() {
   useEffect(() => {
     async function fetchBooks() {
       try {
+        // Direct fetch of the known seeded document — verifies project connection
+        const directSnap = await getDoc(doc(db, 'books', 'book-i-love-my-dad'));
+        console.log('Direct doc exists:', directSnap.exists(), directSnap.data());
+
         // Fetch all curated books — filter client-side to avoid index requirements
         const curatedSnap = await getDocs(collection(db, 'books'));
         const all = curatedSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
